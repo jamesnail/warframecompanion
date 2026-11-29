@@ -24,7 +24,7 @@ nothing a user can see.
 The logo and the three image assets derived from it still carry the old wordmark; see
 `assets/README.md`.
 
-Repo → GitHub → Vercel. Public site, public repo. Assume every commit ships.
+Repo → GitHub → the owner's server (Coolify). Public site, public repo. Assume every commit ships.
 
 ---
 
@@ -358,8 +358,10 @@ Plain, terse, in the tool's voice — this is instrumentation, not a companion a
 
 ## Deployment
 
-- Vercel project root is `apps/web`. Install command `pnpm install`, build `pnpm build`.
-- Production deploys from `main`. Every PR gets a preview.
+- Hosted on the owner's server at `warframecompanion.silverscribe.dev` since 2026-11-29, built
+  and deployed by Coolify (it was on Vercel before). Coolify builds from the repository root with
+  `pnpm turbo build --filter=@provenance/web` and starts with `pnpm --filter @provenance/web start`.
+- Production deploys from `main` on every push. Pull request previews are off.
 - The daily data workflow commits to `main`, which triggers a normal production deploy. That
   redeploy *is* the daily refresh — there is no runtime revalidation.
 - `/data/*` gets `Cache-Control: public, max-age=31536000, immutable` (filenames are hashed).

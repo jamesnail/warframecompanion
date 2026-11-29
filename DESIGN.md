@@ -423,10 +423,11 @@ many filtered `/browse` permutations consolidate onto one URL instead of competi
 `/collection` is `noindex` and absent from the sitemap — its content is whatever the viewer has
 ticked, so there is nothing stable to index.
 
-The canonical origin lives in `site.ts` as a plain constant, NOT an environment variable. Vercel's
-own `VERCEL_URL` is per-deployment, so a preview build would emit canonicals pointing at itself and
-invite search engines to index a throwaway origin. Attaching a custom domain means editing that one
-line — and it lifts the SSO gate too, since Vercel exempts custom domains from it.
+The canonical origin lives in `site.ts` as a plain constant, NOT an environment variable. A
+per-deployment address would make a preview build emit canonicals pointing at itself and invite
+search engines to index a throwaway origin. Changing the address means editing that one line. It
+has been `https://warframecompanion.silverscribe.dev` since the site moved from Vercel to the
+owner's server on 2026-11-29.
 
 ---
 

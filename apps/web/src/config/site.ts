@@ -24,12 +24,11 @@ export const site = {
    * need absolute URLs that a relative path cannot supply.
    *
    * Hardcoded rather than read from an environment variable, deliberately: CLAUDE.md says
-   * the build needs no env vars, and Vercel's own VERCEL_URL is per-deployment, so a preview
-   * build would emit canonicals pointing at itself and invite search engines to index a
-   * throwaway origin. If a custom domain is ever attached, change this line and nothing else
-   * — which also lifts the SSO gate, since Vercel exempts custom domains from it.
+   * the build needs no env vars, and a per-deployment address would make a preview build
+   * emit canonicals pointing at itself and invite search engines to index a throwaway
+   * origin. If the address ever changes, change this line and nothing else.
    */
-  url: 'https://warframecompanion-superskarmory5689595-1747s-projects.vercel.app',
+  url: 'https://warframecompanion.silverscribe.dev',
 } as const
 
 /**
