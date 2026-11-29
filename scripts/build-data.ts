@@ -57,8 +57,10 @@ import {
   parseEnemyTables,
   parseKeys,
   parseMissions,
+  RawWfcdCatalogEntry,
   RawWfcdItem,
   WFCD_FILES,
+  expandComponentRefs,
   buildEnrichmentIndex,
   enrichItems,
   applySets,
@@ -444,11 +446,18 @@ async function main(): Promise<void> {
   // ---- enrich -----------------------------------------------------------------
   // Item metadata from WFCD's warframe-items. The drop tables carry names and odds and
   // nothing else, so without this every category is a regex guess over the name.
-  const wfcdRaw = await Promise.all(
-    WFCD_FILES.map((entry) => fetchJson<unknown>(`${ITEMS_REPO}/${entry.file}.json`)),
-  )
+  const [catalogRaw, ...wfcdRaw] = await Promise.all([
+    fetchJson<unknown>(`${ITEMS_REPO}/Components.json`),
+    ...WFCD_FILES.map((entry) => fetchJson<unknown>(`${ITEMS_REPO}/${entry.file}.json`)),
+  ])
+  // The item files name their parts only by reference; the names are in the catalogue.
+  const catalog = z.array(RawWfcdCatalogEntry).safeParse(catalogRaw)
+  if (!catalog.success) {
+    fail(`Components.json failed validation: ${catalog.error.message}`)
+  }
+  const wfcdExpanded = expandComponentRefs(wfcdRaw, catalog.data)
   const wfcdFiles = WFCD_FILES.map((entry, i) => {
-    const parsed = z.array(RawWfcdItem).safeParse(wfcdRaw[i])
+    const parsed = z.array(RawWfcdItem).safeParse(wfcdExpanded[i])
     if (!parsed.success) {
       fail(`${entry.file}.json failed validation: ${parsed.error.message}`)
     }

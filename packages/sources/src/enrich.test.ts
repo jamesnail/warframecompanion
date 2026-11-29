@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest'
+import { z } from 'zod'
 
 import type { Item } from '@provenance/core'
 
-import { buildEnrichmentIndex, enrichItems, lookupEnrichment, nameVariants } from './enrich'
-import type { RawWfcdItem } from './enrich'
+import {
+  RawWfcdItem,
+  buildEnrichmentIndex,
+  enrichItems,
+  expandComponentRefs,
+  lookupEnrichment,
+  nameVariants,
+} from './enrich'
 
 /**
  * The join between the drop tables (names and odds only) and WFCD's item metadata. Every
@@ -112,6 +119,65 @@ describe('nameVariants', () => {
 
   it('leaves an ordinary name with a single variant', () => {
     expect(nameVariants('Orokin Cell')).toEqual(['Orokin Cell'])
+  })
+})
+
+describe('expandComponentRefs', () => {
+  // The shape WFCD has published since September 2026: parts by reference only.
+  const barrelRef = '/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeBarrel'
+  const cellRef = '/Lotus/Types/Items/MiscItems/OrokinCell'
+  const weapons = [
+    {
+      name: 'Braton Prime',
+      uniqueName: '/Lotus/Weapons/Tenno/Rifle/BratonPrime',
+      components: [
+        { uniqueName: barrelRef, itemCount: 1 },
+        { uniqueName: cellRef, itemCount: 10 },
+      ],
+    },
+  ]
+  const resources = [{ name: 'Orokin Cell', uniqueName: cellRef, tradable: false }]
+  const catalog = [
+    { uniqueName: barrelRef, name: 'Barrel', tradable: true, imageName: 'GenericGunPrimeBarrel.png' },
+  ]
+
+  it('describes a part from the catalogue and an ingredient from its own item', () => {
+    const [expanded] = expandComponentRefs([weapons, resources], catalog)
+    const parsed = z.array(RawWfcdItem).parse(expanded)
+    expect(parsed[0]?.components).toEqual([
+      {
+        uniqueName: barrelRef,
+        name: 'Barrel',
+        itemCount: 1,
+        tradable: true,
+        imageName: 'GenericGunPrimeBarrel.png',
+      },
+      { uniqueName: cellRef, name: 'Orokin Cell', itemCount: 10 },
+    ])
+  })
+
+  it('gives the same index as the old described form', () => {
+    const [expanded] = expandComponentRefs([weapons, resources], catalog)
+    const index = buildEnrichmentIndex([
+      { file: 'Primary', category: 'Primary', rows: z.array(RawWfcdItem).parse(expanded) },
+    ])
+    expect(index.get('braton-prime-barrel')).toMatchObject({ category: 'Component', tradable: true })
+    expect(index.has('braton-prime-orokin-cell')).toBe(false)
+  })
+
+  it('leaves a component that already carries its own name alone', () => {
+    const old = [{ name: 'Soma', components: [{ name: 'Stock', uniqueName: barrelRef, itemCount: 2 }] }]
+    const [expanded] = expandComponentRefs([old], catalog)
+    expect(z.array(RawWfcdItem).parse(expanded)[0]?.components?.[0]).toMatchObject({
+      name: 'Stock',
+      itemCount: 2,
+    })
+  })
+
+  it('leaves an unresolvable reference bare, so validation stops the build', () => {
+    const orphan = [{ name: 'Mystery', components: [{ uniqueName: '/Lotus/Nowhere', itemCount: 1 }] }]
+    const [expanded] = expandComponentRefs([orphan], catalog)
+    expect(z.array(RawWfcdItem).safeParse(expanded).success).toBe(false)
   })
 })
 
