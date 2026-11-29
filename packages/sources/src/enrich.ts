@@ -80,6 +80,73 @@ export const RawWfcdItem = z.object({
 })
 export type RawWfcdItem = z.infer<typeof RawWfcdItem>
 
+/**
+ * One entry of WFCD's `Components.json`, the catalogue that parts now live in.
+ *
+ * Since September 2026 an item's `components` array no longer describes each part. It holds
+ * a bare reference, `{ uniqueName, itemCount }`, and the name, image and tradable flag are
+ * in this separate file, once per part instead of once per item that uses it.
+ */
+export const RawWfcdCatalogEntry = z.object({
+  uniqueName: z.string(),
+  name: z.string(),
+  tradable: z.boolean().optional(),
+  imageName: z.string().optional(),
+})
+export type RawWfcdCatalogEntry = z.infer<typeof RawWfcdCatalogEntry>
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+/**
+ * Turn the bare component references back into the described components the rest of this
+ * module reads, before the files are validated.
+ *
+ * A reference to a part resolves through the catalogue. A reference to a shared build
+ * ingredient (Orokin Cell, Neurodes) is not in the catalogue, because the ingredient is an
+ * item in its own right; it resolves to that item's name in whichever file carries it.
+ *
+ * Anything the reference states itself wins, so a file still in the old described form
+ * passes through unchanged. A reference that resolves nowhere is left bare on purpose: it
+ * then fails validation and stops the build, rather than quietly dropping a part from a set
+ * (DESIGN.md hazard 1).
+ */
+export function expandComponentRefs(
+  files: readonly unknown[],
+  catalog: readonly RawWfcdCatalogEntry[],
+): unknown[] {
+  const described = new Map<string, Record<string, unknown>>()
+  for (const file of files) {
+    if (!Array.isArray(file)) continue
+    for (const row of file as unknown[]) {
+      if (!isRecord(row)) continue
+      const { uniqueName, name } = row
+      if (typeof uniqueName === 'string' && typeof name === 'string' && !described.has(uniqueName)) {
+        described.set(uniqueName, { name })
+      }
+    }
+  }
+  // The catalogue is written last so that it wins over a same-keyed top-level item.
+  for (const entry of catalog) described.set(entry.uniqueName, entry)
+
+  const expand = (component: unknown): unknown => {
+    if (!isRecord(component) || typeof component.uniqueName !== 'string') return component
+    const known = described.get(component.uniqueName)
+    return known === undefined ? component : { ...known, ...component }
+  }
+
+  return files.map((file) =>
+    Array.isArray(file)
+      ? (file as unknown[]).map((row) =>
+          isRecord(row) && Array.isArray(row.components)
+            ? { ...row, components: (row.components as unknown[]).map(expand) }
+            : row,
+        )
+      : file,
+  )
+}
+
 export interface Enrichment {
   category: ItemCategory
   uniqueName?: string

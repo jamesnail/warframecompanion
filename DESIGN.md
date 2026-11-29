@@ -717,6 +717,9 @@ Write these into code comments as you hit them.
 
 1. **Upstream schema drift.** WFCD's categories have been renamed before (`miscItems` → `resources`).
    Zod-parse everything; fail the build rather than shipping partial data.
+   It happened in September 2026: `warframe-items` moved part names out of each item into a
+   separate `Components.json`, leaving bare references behind. The build failed, as intended,
+   every day until the references were resolved through that catalogue (`expandComponentRefs`).
 2. **Duplicated chance fields.** Some entries carry both `blueprintDropChance` and `enemyDropChance`
    with identical values; some carry chances as malformed strings. Normalize in one place.
 3. **Wiki/official disagreement.** The wiki has entries the official repo lacks. If you join them,
