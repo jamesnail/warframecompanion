@@ -1,20 +1,20 @@
 {
-  "hash": "4ffd7fcfe5d6",
+  "hash": "b623e9becaf8",
   "builtAt": "2026-12-11T22:55:09.459Z",
   "files": {
-    "items": "items.4ffd7fcfe5d6.json",
-    "sources": "sources.4ffd7fcfe5d6.json",
-    "edges": "edges.4ffd7fcfe5d6.json",
-    "relics": "relics.4ffd7fcfe5d6.json",
-    "rivens": "rivens.4ffd7fcfe5d6.json",
-    "nodes": "nodes.4ffd7fcfe5d6.json",
-    "planets": "planets.4ffd7fcfe5d6.json",
-    "guides": "guides.4ffd7fcfe5d6.json",
-    "prices": "prices.510fac20ac30.json"
+    "items": "items.b623e9becaf8.json",
+    "sources": "sources.b623e9becaf8.json",
+    "edges": "edges.b623e9becaf8.json",
+    "relics": "relics.b623e9becaf8.json",
+    "rivens": "rivens.b623e9becaf8.json",
+    "nodes": "nodes.b623e9becaf8.json",
+    "planets": "planets.b623e9becaf8.json",
+    "guides": "guides.b623e9becaf8.json",
+    "prices": "prices.97d36151d231.json"
   },
   "upstream": {
     "warframe-drop-data": "59f0e3c734424f99ec2017e10200c1e3",
-    "riven-trades-fetched": "2026-12-16T16:54:51.351Z"
+    "riven-trades-fetched": "2026-12-17T12:32:28.455Z"
   },
   "attributions": [
     {
@@ -49,6 +49,6 @@
     "rivens": 522,
     "planets": 27,
     "guides": 5,
-    "prices": 3162
+    "prices": 3091
   }
 }
