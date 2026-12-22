@@ -10,11 +10,11 @@
     "nodes": "nodes.88575786db9e.json",
     "planets": "planets.88575786db9e.json",
     "guides": "guides.88575786db9e.json",
-    "prices": "prices.fc20d8ba8f36.json"
+    "prices": "prices.1575378c337c.json"
   },
   "upstream": {
     "warframe-drop-data": "62a31dc5c65e76de178b7ed5fbf465b7",
-    "riven-trades-fetched": "2026-12-21T14:17:26.551Z"
+    "riven-trades-fetched": "2026-12-22T13:38:23.260Z"
   },
   "attributions": [
     {
@@ -49,6 +49,6 @@
     "rivens": 521,
     "planets": 27,
     "guides": 5,
-    "prices": 3202
+    "prices": 3179
   }
 }
